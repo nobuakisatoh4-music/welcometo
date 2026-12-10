@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="FC練習室">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Flute Concerto 練習室</title>
+<style>
+:root{--ink:#111214;--bg:#f7f7f5;--red:#e4002b;--mut:#666}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+main{max-width:720px;width:100%;margin:0 auto;padding:clamp(24px,6vw,56px) 20px 40px;flex:1}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 32px;font-size:15px}
+a.card{display:block;background:var(--ink);color:#fff;text-decoration:none;border-radius:16px;padding:22px 22px 20px;margin-bottom:16px}
+a.card:active{transform:scale(.99)}
+.card b{display:block;font-size:clamp(26px,5vw,34px)}
+.card .r{font-size:15px;opacity:.75;margin-top:4px}
+.card .d{font-size:14px;margin-top:12px;line-height:1.6;opacity:.9}
+.card.b2{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.tip{font-size:14px;color:var(--mut);line-height:1.7;margin-top:28px}
+.tip b{color:var(--ink)}
+footer{text-align:center;font-size:12px;color:var(--mut);padding:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Flute Concerto<br>練習室</h1>
+  <p class="sub">for orchestra, flute and virtual flutist ／ 2026.12.16 Theatre1010「Welcome to…」</p>
+  <a class="card" href="zenhan.html"><b>前半</b><div class="r">m.1〜71（A〜D）</div><div class="d">オーケストラとエレクトロニクスの音源に、クリックと練習番号の声を重ねて練習。</div></a>
+  <a class="card b2" href="kouhan.html"><b>後半</b><div class="r">m.72〜648（E〜HH）</div><div class="d">自分のパートを選んで練習。パート別MIDI、パート譜の表示、オプションでオケ全体・エレクトロニクスを重ねられます。</div></a>
+  <p class="tip"><b>ホーム画面に追加</b>するとアプリのように開けます（iPhone：共有ボタン →「ホーム画面に追加」）。一度開いたページは電波がなくても使えます。<br>iPhoneで音が出ないときは消音スイッチを確認してください。</p>
+</main>
+<footer>Flute Concerto — KANAE KIKUCHI / Nobuaki Satoh + tacoミ + JACKSON kaki</footer>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
