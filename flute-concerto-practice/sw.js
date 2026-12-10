@@ -1,7 +1,7 @@
 // Offline cache: the start page and icons are cached on install; each practice
 // page is cached the first time it is opened. Pages are served from cache and
 // refreshed in the background, so a new version shows up on the next visit.
-const CACHE = 'fc-practice-v1';
+const CACHE = 'fc-practice-v5';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

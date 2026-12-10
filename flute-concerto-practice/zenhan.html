@@ -81,6 +81,7 @@ h1{font:700 clamp(22px,3.4vw,34px)/1.1 Quicksand,"Zen Kaku Gothic New",sans-seri
 <div class="band" style="padding-bottom:0"><div class="sc" id="sc" hidden></div></div>
 
 <style>
+.restnote[hidden]{display:none}.restnote{margin:10px 0 0;font-size:15px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.restnote button{min-height:40px;padding:0 12px;font-size:15px}
 .prenote{margin:-4px 0 12px;font-size:16px;font-weight:700}.prenote b{color:var(--red)}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
 .keys button{min-height:56px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;border-width:1px}
@@ -100,10 +101,12 @@ h1{font:700 clamp(22px,3.4vw,34px)/1.1 Quicksand,"Zen Kaku Gothic New",sans-seri
   <h2>あなたのパートを選んで練習</h2>
   <div class="mine">
     <select id="mineSel" aria-label="あなたのパート"></select>
+    <p class="restnote" id="restNote" hidden></p>
     <div class="seg" role="group" aria-label="鳴らすパート"><button data-v="mine">自分のパートだけ</button><button data-v="minus">自分のパート以外</button><button data-v="all">全パート</button></div>
   </div>
   <div class="addz" role="group" aria-label="オプション"><span class="optl">オプション</span><button id="addO" aria-pressed="false">＋ オケ全体</button><button id="addE" aria-pressed="false">＋ エレクトロニクス</button></div>
-  <p class="hint">「自分のパートだけ」は選んだパートとクリックだけ、「自分のパート以外」はカラオケのように自分以外を流します。弦楽四重奏（Vn1・Vn2・Va・Vc）は1人ずつ選べます。四重奏は、四重奏のどれかを選んだときだけ鳴ります。オプションの「＋オケ全体」は本番用のオケ＋エレクトロニクスの録音を重ねます（録音には全パートが入っています）。「＋エレクトロニクス」はエレクトロニクスだけを重ねます。</p>
+  <div class="addz" role="group" aria-label="MIDIの音色"><span class="optl">MIDIの音色</span><button id="toneI" aria-pressed="true">楽器の音</button><button id="toneP" aria-pressed="false">ピアノの音</button></div>
+  <p class="hint">「自分のパートだけ」は選んだパートとクリックだけ、「自分のパート以外」はカラオケのように自分以外を流します。弦楽四重奏（Vn1・Vn2・Va・Vc）は1人ずつ選べます。四重奏は、四重奏のどれかを選んだときだけ鳴ります。「MIDIの音色」をピアノにすると、のばしている音や同じ音の連打も1音ずつはっきり聞こえます。オプションの「＋オケ全体」は本番用のオケ＋エレクトロニクスの録音を重ねます（録音には全パートが入っています）。「＋エレクトロニクス」はエレクトロニクスだけを重ねます。</p>
 </section>
 <style>
 .sc{background:#fff;color:#000;border-radius:10px;padding:6px 6px 10px;margin-top:8px;}
@@ -320,6 +323,7 @@ function drum(dest,t,n,v){
 function playNote(p,t,dur,n,vel,prog){
   const dest=PG.get(p.id),v=(vel/127)*.32,f=hz(n),end=t+Math.max(dur,.06);
   if(prog===128)return drum(dest,t,n,v*1.6);
+  if(S.tone==='piano'){const d=Math.min(3,2.5-(n-60)/40);tone(dest,t,f,v*1.1,WAVES.pf,Math.max(.35,Math.min(d,dur+.5)));return}
   if(prog===6){const d=Math.max(.35,Math.min(1.4,dur+.4));tone(dest,t,f,v*.5,'sawtooth',d);tone(dest,t,f*2,v*.14,'square',d*.4);return}
   if(prog===47){tone(dest,t,f,v*1.4,'sine',1.4,.97);noiseHit(dest,t,v*.3,f*3,'lowpass',.5,.15);return}
   if(prog===9){tone(dest,t,f,v*.9,'sine',1.2);tone(dest,t,f*2.76,v*.25,'sine',.4);return}
@@ -354,7 +358,7 @@ function play(){
   const fm=Math.max(CFG.preMin,S.m-S.pre);from=barStart(fm);
   to=S.loop?barEnd(Math.max(S.m,Math.min(S.lend,M1))):T1;
   clicks=[];for(let m=fm;m<=M1&&barStart(m)<to-1e-3;m++)BARS[m-1].forEach((x,j)=>clicks.push([x,j===0]));ci=0;
-  EVP=PARTS.filter(p=>p.kind==='midi').map(p=>{let lo=0,hi=p.ev.length;while(lo<hi){const mid=(lo+hi)>>1;if(p.ev[mid][0]<from-1e-3)lo=mid+1;else hi=mid}return lo});
+  EVP=PARTS.map(p=>{if(p.kind!=='midi')return 0;let lo=0,hi=p.ev.length;while(lo<hi){const mid=(lo+hi)>>1;if(p.ev[mid][0]<from-1e-3)lo=mid+1;else hi=mid}return lo});
   playing=true;DONE=new Set();$('play').classList.add('on');$('play').textContent='準備中…';stat('準備中…');
   (async()=>{
     await calibrate();
@@ -399,7 +403,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)st
 
 
 // ---------- part score follower ----------
-const SHEETS={solo:['Solo Flute'],pf:['Harpsichord'],fl:['Flute'],ob:['Oboe'],cl:['Clarinet in Bb'],fg:['Bassoon'],hn:['Horn'],tp:['Trumpet'],tb:['Trombone'],timp:['Timpani'],dr:['Drum set'],glk:['Glockenspiel'],xyl:['Xylophone'],vib:['Vibraphone'],vn1:['Violin 1'],vn2:['Violin 2'],va:['Viola'],vc:['Violoncello'],cb:['Contrabass'],q1:['SQ-Violin 1'],q2:['SQ-Violin 2'],qa:['SQ-Viola']};
+const SHEETS={solo:['Solo Flute'],pf:['Harpsichord'],fl:['Flute'],ob:['Oboe'],cl:['Clarinet in Bb'],fg:['Bassoon'],hn:['Horn'],tp:['Trumpet'],tb:['Trombone'],timp:['Timpani'],dr:['Drum set'],glk:['Glockenspiel'],xyl:['Xylophone'],vib:['Vibraphone'],vn1:['Violin 1'],vn2:['Violin 2'],va:['Viola'],vc:['Violoncello'],cb:['Contrabass'],q1:['SQ-Violin 1'],q2:['SQ-Violin 2'],qa:['SQ-Viola'],qc:['SQ-Violoncello']};
 const SQN={'SQ-Violin 1':'弦楽四重奏 Vn1','SQ-Violin 2':'弦楽四重奏 Vn2','SQ-Viola':'弦楽四重奏 Va'};
 let scName=null,scIdx=-1,scM=0;
 function scSheet(){
@@ -429,6 +433,17 @@ function follow(m,force){
   const a=e[0]||0,z=e[e.length-1]||W;pg.style.left=(a/W*100)+'%';pg.style.width=((z-a)*f/W*100)+'%';
 }
 
+
+function restNote(){
+  const el=$('restNote');if(!HASMINE){el.hidden=true;return}
+  const p=PARTS.find(q=>q.id===S.mine);if(!p||!p.ev||!p.ev.length){el.hidden=true;return}
+  const t0=BARS[Math.max(M0,S.m)-1][0];const n=p.ev.find(e=>e[0]>=t0-1e-3);
+  if(!n){el.hidden=false;el.innerHTML='このパートは、ここから先は音がありません';return}
+  const nb=barAtSec(n[0]);
+  if(nb-S.m<2){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`m.${S.m}〜${nb-1}はお休みです。次の音はm.${nb}から <button type="button" id="restGo">m.${nb}から始める</button>`;
+  $('restGo').onclick=()=>setM(nb);
+}
 // ---------- display ----------
 let lastM=0;
 function show(m,beat){
@@ -438,7 +453,7 @@ function show(m,beat){
   $('vNote').innerHTML=notes(playing&&m<S.m?'カウント中… m.'+S.m+' から':m>=260&&m<=262?'Cadenza：フルートは自由。クリックは目安':m>=458?'クリックは2分音符（𝅗𝅥=100＝♩=200）':m<72&&CFG.id==='b'?'m.72からパート別の音':'');
   const n=BARS[m-1].length,L=$('vLamps');if(L.children.length!==n)L.innerHTML='<i></i>'.repeat(n);[...L.children].forEach((x,j)=>x.className=(j===beat?'on':'')+(j===0?' acc':''));
 }
-function setM(m){S.m=Math.max(M0,Math.min(M1,m|0||M0));$('mIn').value=S.m;if(S.lend<S.m){S.lend=Math.min(M1,S.m+7);$('lEnd').value=S.lend}save();lastM=0;if(playing){stop();play()}else show(S.m,-1)}
+function setM(m){S.m=Math.max(M0,Math.min(M1,m|0||M0));$('mIn').value=S.m;if(S.lend<S.m){S.lend=Math.min(M1,S.m+7);$('lEnd').value=S.lend}save();lastM=0;try{restNote()}catch(e){}if(playing){stop();play()}else show(S.m,-1)}
 
 // ---------- letter keys ----------
 const LET=[[M0,CFG.id==='a'?'冒頭':'E','start'],...Object.entries(REH).filter(([m])=>+m>M0&&+m<=M1).map(([m,l])=>[+m,l,l])];
@@ -492,8 +507,11 @@ if(HASMINE){
   if(!PARTS.some(p=>p.id===S.mine))S.mine=PARTS.find(p=>p.kind==='midi').id;
   $('mineSel').value=S.mine;
   const seg=()=>{for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.v===S.mode)};seg();
-  $('mineSel').onchange=e=>{S.mine=e.target.value;save();renderMix();applyGains();if(HASSC)scRender()};
+  $('mineSel').onchange=e=>{S.mine=e.target.value;save();renderMix();applyGains();restNote();if(HASSC)scRender()};
+  restNote();
   if(HASSC){$('scBox').hidden=false;$('scSel').onchange=e=>{S.sheet=e.target.value;save();scRender()};scRender()}
+  const tz=()=>{$('toneI').setAttribute('aria-pressed',S.tone!=='piano');$('toneP').setAttribute('aria-pressed',S.tone==='piano')};tz();
+  for(const [id,v] of [['toneI','inst'],['toneP','piano']])$(id).onclick=()=>{S.tone=v;save();tz();if(playing){stop();play()}};
   const addz=()=>{$('addO').setAttribute('aria-pressed',!!S.addO);$('addE').setAttribute('aria-pressed',!!S.addE&&!S.addO);$('addE').disabled=!!S.addO};addz();
   $('addO').onclick=()=>{S.addO=!S.addO;save();addz();renderMix();applyGains();if(playing){stop();play()}};
   $('addE').onclick=()=>{S.addE=!S.addE;save();addz();renderMix();applyGains();if(playing){stop();play()}};
